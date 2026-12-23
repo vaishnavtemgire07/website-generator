@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wisp — Describe it. Watch it exist.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#132019;
+    --ink-2:#1a2b22;
+    --panel:#1d2f26;
+    --panel-hi:#24392e;
+    --bone:#f2ecdd;
+    --bone-dim:#c9c2ab;
+    --bone-faint:#948c76;
+    --gold:#c9a227;
+    --gold-hi:#dab646;
+    --moss:#7ea084;
+    --rust:#b4573d;
+    --line:rgba(242,236,221,0.10);
+    --line-hi:rgba(242,236,221,0.18);
+    --radius:14px;
+    --serif:'Fraunces', Georgia, serif;
+    --sans:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--ink);
+    color:var(--bone);
+    font-family:var(--sans);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold); color:var(--ink);}
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--line-hi); border-radius:8px;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  input,textarea{font-family:inherit; color:inherit;}
+  a{color:inherit;}
+  :focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  /* ---------- App shell ---------- */
+  .app{
+    display:grid;
+    grid-template-columns:264px 1fr;
+    height:100vh;
+    width:100vw;
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    background:var(--ink-2);
+    border-right:1px solid var(--line);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    min-width:0;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:20px 18px 16px;
+  }
+  .brand-mark{width:26px; height:26px; flex-shrink:0;}
+  .brand-name{
+    font-family:var(--serif);
+    font-size:19px;
+    font-weight:600;
+    letter-spacing:0.2px;
+  }
+  .new-btn-wrap{padding:2px 14px 14px;}
+  .new-btn{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:10px 13px;
+    background:var(--gold);
+    color:var(--ink);
+    border-radius:10px;
+    font-weight:600;
+    font-size:13.5px;
+    transition:background 0.15s ease, transform 0.1s ease;
+  }
+  .new-btn:hover{background:var(--gold-hi);}
+  .new-btn:active{transform:scale(0.98);}
+  .new-btn svg{width:15px; height:15px;}
+
+  .search-wrap{padding:0 14px 10px;}
+  .search-box{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:8px 11px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    color:var(--bone-faint);
+  }
+  .search-box svg{width:14px; height:14px; flex-shrink:0;}
+  .search-box input{
+    background:none; border:none; outline:none;
+    font-size:13px; color:var(--bone); width:100%;
+  }
+  .search-box input::placeholder{color:var(--bone-faint);}
+
+  .history{
+    flex:1;
+    overflow-y:auto;
+    padding:8px 10px 10px;
+  }
+  .history-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--bone-faint);
+    padding:12px 8px 6px;
+    font-weight:600;
+  }
+  .history-item{
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    padding:9px 10px;
+    border-radius:9px;
+    font-size:13px;
+    color:var(--bone-dim);
+    transition:background 0.12s ease;
+    position:relative;
+  }
+  .history-item:hover{background:var(--panel);}
+  .history-item.active{background:var(--panel-hi); color:var(--bone);}
+  .history-item.active::before{
+    content:"";
+    position:absolute; left:0; top:8px; bottom:8px; width:2.5px;
+    background:var(--gold); border-radius:2px;
+  }
+  .history-dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--moss);
+    margin-top:6px;
+    flex-shrink:0;
+  }
+  .history-text{flex:1; min-width:0;}
+  .history-title{
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    display:block;
+  }
+  .history-time{font-size:11px; color:var(--bone-faint); margin-top:1px; display:block;}
+
+  .account{
+    border-top:1px solid var(--line);
+    padding:12px 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+    position:relative;
+  }
+  .account:hover{background:var(--panel);}
+  .avatar{
+    width:32px; height:32px; border-radius:50%;
+    background:linear-gradient(135deg, var(--gold), var(--rust));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif); font-weight:600; font-size:14px; color:var(--ink);
+    flex-shrink:0;
+  }
+  .account-info{flex:1; min-width:0;}
+  .account-name{font-size:13px; font-weight:600; color:var(--bone);}
+  .account-plan{font-size:11px; color:var(--bone-faint);}
+  .account-chevron{width:14px; height:14px; color:var(--bone-faint); flex-shrink:0;}
+
+  .account-menu{
+    position:absolute;
+    bottom:64px; left:14px; right:14px;
+    background:var(--panel-hi);
+    border:1px solid var(--line-hi);
+    border-radius:11px;
+    padding:6px;
+    display:none;
+    box-shadow:0 12px 32px rgba(0,0,0,0.4);
+    z-index:50;
+  }
+  .account-menu.open{display:block;}
+  .account-menu button{
+    width:100%; text-align:left;
+    padding:9px 10px; border-radius:7px;
+    font-size:13px; color:var(--bone-dim);
+    display:flex; align-items:center; gap:8px;
+  }
+  .account-menu button:hover{background:var(--panel); color:var(--bone);}
+  .account-menu button svg{width:14px; height:14px;}
+  .account-menu hr{border:none; border-top:1px solid var(--line); margin:5px 2px;}
+
+  /* ---------- Main ---------- */
+  .main{
+    display:grid;
+    grid-template-columns:min(440px, 42%) 1fr;
+    height:100vh;
+    min-width:0;
+  }
+
+  /* Chat column */
+  .chat-col{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    border-right:1px solid var(--line);
+    min-width:0;
+  }
+  .chat-header{
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .chat-title{
+    font-family:var(--serif);
+    font-size:16px;
+    font-weight:500;
+  }
+  .chat-sub{font-size:11.5px; color:var(--bone-faint); margin-top:2px;}
+  .icon-btn{
+    width:30px; height:30px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--bone-faint);
+    transition:background 0.12s ease, color 0.12s ease;
+  }
+  .icon-btn:hover{background:var(--panel); color:var(--bone);}
+  .icon-btn svg{width:16px; height:16px;}
+
+  .thread{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .msg{display:flex; gap:10px; max-width:100%;}
+  .msg.user{flex-direction:row-reverse;}
+  .msg-avatar{
+    width:26px; height:26px; border-radius:50%;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .msg.assistant .msg-avatar{background:var(--panel-hi);}
+  .msg.assistant .msg-avatar svg{width:14px; height:14px;}
+  .msg.user .msg-avatar{background:linear-gradient(135deg, var(--gold), var(--rust)); font-family:var(--serif); font-weight:600; font-size:11px; color:var(--ink);}
+  .bubble{
+    padding:11px 14px;
+    border-radius:14px;
+    font-size:13.5px;
+    line-height:1.55;
+    max-width:88%;
+  }
+  .msg.assistant .bubble{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-top-left-radius:4px;
+    color:var(--bone-dim);
+  }
+  .msg.user .bubble{
+    background:var(--gold);
+    color:var(--ink);
+    border-top-right-radius:4px;
+    font-weight:500;
+  }
+  .gen-card{
+    margin-top:8px;
+    border:1px solid var(--line-hi);
+    border-radius:10px;
+    overflow:hidden;
+    background:var(--panel);
+    width:220px;
+  }
+  .gen-card-thumb{
+    height:90px;
+    background:linear-gradient(160deg, var(--panel-hi), var(--ink-2));
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .gen-card-thumb svg{width:24px; height:24px; color:var(--gold); opacity:0.8;}
+  .gen-card-body{padding:9px 11px;}
+  .gen-card-title{font-size:12px; font-weight:600; color:var(--bone);}
+  .gen-card-meta{font-size:10.5px; color:var(--bone-faint); margin-top:2px;}
+
+  .typing{display:flex; gap:4px; padding:4px 2px;}
+  .typing span{
+    width:5px; height:5px; border-radius:50%; background:var(--bone-faint);
+    animation:blink 1.3s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){animation-delay:0.15s;}
+  .typing span:nth-child(3){animation-delay:0.3s;}
+  @keyframes blink{0%,80%,100%{opacity:0.25;} 40%{opacity:1;}}
+
+  .composer{
+    border-top:1px solid var(--line);
+    padding:14px 16px 16px;
+  }
+  .composer-box{
+    border:1px solid var(--line-hi);
+    border-radius:14px;
+    background:var(--panel);
+    padding:11px 12px 9px;
+    transition:border-color 0.15s ease;
+  }
+  .composer-box:focus-within{border-color:var(--gold);}
+  .composer textarea{
+    width:100%;
+    background:none; border:none; outline:none; resize:none;
+    font-size:13.5px; line-height:1.5; color:var(--bone);
+    min-height:38px; max-height:140px;
+  }
+  .composer textarea::placeholder{color:var(--bone-faint);}
+  .composer-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:6px;
+  }
+  .composer-tools{display:flex; align-items:center; gap:4px;}
+  .send-btn{
+    width:30px; height:30px; border-radius:9px;
+    background:var(--gold); color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.12s ease, transform 0.1s ease;
+  }
+  .send-btn:hover{background:var(--gold-hi);}
+  .send-btn:active{transform:scale(0.94);}
+  .send-btn svg{width:14px; height:14px;}
+  .file-chip{
+    display:inline-flex; align-items:center; gap:6px;
+    background:var(--panel-hi); border:1px solid var(--line-hi);
+    border-radius:8px; padding:5px 9px; font-size:11.5px; color:var(--bone-dim);
+    margin:0 0 8px;
+  }
+  .file-chip svg{width:12px; height:12px; color:var(--moss);}
+  .file-chip button{color:var(--bone-faint); font-size:13px; line-height:1;}
+  #fileInput{display:none;}
+
+  /* Preview column */
+  .preview-col{
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    min-width:0;
+    background:var(--ink);
+  }
+  .preview-toolbar{
+    padding:12px 18px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+  }
+  .tabs{
+    display:flex; gap:2px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:3px;
+  }
+  .tab{
+    padding:6px 13px; border-radius:6px;
+    font-size:12.5px; font-weight:500; color:var(--bone-faint);
+    transition:background 0.12s ease, color 0.12s ease;
+  }
+  .tab.active{background:var(--panel-hi); color:var(--bone);}
+  .device-toggle{display:flex; align-items:center; gap:2px;}
+  .device-btn{
+    width:30px; height:30px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--bone-faint);
+  }
+  .device-btn.active{background:var(--panel); color:var(--gold);}
+  .device-btn svg{width:15px; height:15px;}
+  .toolbar-actions{display:flex; align-items:center; gap:8px;}
+  .btn-ghost{
+    display:flex; align-items:center; gap:6px;
+    padding:7px 12px; border-radius:8px;
+    border:1px solid var(--line-hi);
+    font-size:12.5px; font-weight:500; color:var(--bone-dim);
+    transition:background 0.12s ease, color 0.12s ease;
+  }
+  .btn-ghost:hover{background:var(--panel); color:var(--bone);}
+  .btn-ghost svg{width:13px; height:13px;}
+  .btn-solid{
+    padding:7px 14px; border-radius:8px;
+    background:var(--gold); color:var(--ink);
+    font-size:12.5px; font-weight:600;
+  }
+  .btn-solid:hover{background:var(--gold-hi);}
+
+  .preview-stage{
+    flex:1;
+    overflow:auto;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:26px;
+    background:
+      radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .device-frame{
+    width:100%;
+    max-width:100%;
+    height:100%;
+    background:#fff;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.45);
+    transition:max-width 0.25s ease;
+  }
+  .device-frame.tablet{max-width:768px;}
+  .device-frame.mobile{max-width:390px;}
+  .device-frame iframe{width:100%; height:100%; border:none; display:block;}
+
+  .code-view{
+    display:none;
+    flex:1;
+    overflow:auto;
+    padding:20px 24px;
+    background:var(--ink-2);
+  }
+  .code-view.active{display:block;}
+  .preview-stage.hidden{display:none;}
+  .code-view pre{
+    font-family:var(--mono);
+    font-size:12px;
+    line-height:1.65;
+    color:var(--bone-dim);
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .empty-preview{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    height:100%; text-align:center; color:var(--bone-faint); gap:14px; padding:20px;
+  }
+  .empty-preview svg{width:42px; height:42px; opacity:0.5;}
+  .empty-preview h3{font-family:var(--serif); font-size:18px; color:var(--bone-dim); font-weight:500;}
+  .empty-preview p{font-size:13px; max-width:280px;}
+
+  /* Scrollbar for firefox */
+  * { scrollbar-width: thin; scrollbar-color: var(--line-hi) transparent; }
+
+  /* ---------- Debug Panel ---------- */
+  .debug-panel {
+    background: var(--ink-2);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--bone-dim);
+  }
+  .debug-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--panel);
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+    color: var(--gold);
+  }
+  .debug-header:hover {
+    background: var(--panel-hi);
+  }
+  .debug-header svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s ease;
+  }
+  .debug-header.collapsed svg {
+    transform: rotate(-90deg);
+  }
+  .debug-content {
+    padding: 12px 16px;
+    max-height: 180px;
+    overflow-y: auto;
+    border-top: 1px solid var(--line);
+  }
+  .debug-content.collapsed {
+    display: none;
+  }
+  .debug-item {
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .debug-label {
+    color: var(--bone-faint);
+    font-weight: 600;
+    margin-right: 6px;
+  }
+  .debug-value {
+    color: var(--bone);
+  }
+  .debug-trigger {
+    color: var(--moss);
+    font-style: italic;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 900px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{display:none;}
+    .main{grid-template-columns:1fr;}
+    .preview-col{display:none;}
+    .chat-col{border-right:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" fill="none">
+        <path d="M6 22C6 22 10 8 17 6C22.5 4.4 27 8 25 13C23.3 17.2 17.5 16.2 18 12C18.4 8.8 22.5 8.2 24 11" stroke="#c9a227" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+        <circle cx="8.5" cy="24.5" r="1.6" fill="#7ea084"/>
+      </svg>
+      <span class="brand-name">Wisp</span>
+    </div>
+
+    <div class="new-btn-wrap">
+      <button class="new-btn" id="newProjectBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New site
+      </button>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Search your sites" id="historySearch">
+      </div>
+    </div>
+
+    <div class="history" id="historyList">
+      <div class="history-label">Today</div>
+      <!-- injected -->
+    </div>
+
+    <div class="account" id="accountToggle">
+      <div class="avatar">RS</div>
+      <div class="account-info">
+        <div class="account-name">Riya Shah</div>
+        <div class="account-plan">Pro plan · 3 sites left</div>
+      </div>
+      <svg class="account-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="m6 9 6 6 6-6"/></svg>
+
+      <div class="account-menu" id="accountMenu">
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account settings</button>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>Usage &amp; billing</button>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Switch workspace</button>
+        <hr>
+        <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <div class="main">
+
+    <!-- Chat column -->
+    <section class="chat-col">
+      <div class="chat-header">
+        <div>
+          <div class="chat-title" id="threadTitle">New site</div>
+          <div class="chat-sub">Describe it, and watch it take shape on the right.</div>
+        </div>
+        <button class="icon-btn" title="Rename"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+      </div>
+
+      <div class="thread" id="thread"></div>
+
+      <div class="composer">
+        <div id="fileChips"></div>
+        <div class="composer-box">
+          <textarea id="promptInput" placeholder="A cozy portfolio for a ceramic artist named Mira, warm and minimal..." rows="1"></textarea>
+          <div class="composer-row">
+            <div class="composer-tools">
+              <button class="icon-btn" id="attachBtn" title="Attach a file">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.5 12.5 20.4a5 5 0 0 1-7.1-7.1l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-2.8-2.8l8.1-8.1"/></svg>
+              </button>
+              <input type="file" id="fileInput" multiple accept="image/*,.pdf">
+            </div>
+            <button class="send-btn" id="sendBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preview column -->
+    <section class="preview-col">
+      <div class="preview-toolbar">
+        <div class="tabs">
+          <button class="tab active" data-tab="preview">Preview</button>
+          <button class="tab" data-tab="code">Code</button>
+        </div>
+        <div class="device-toggle">
+          <button class="device-btn active" data-device="desktop" title="Desktop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg>
+          </button>
+          <button class="device-btn" data-device="tablet" title="Tablet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M12 18.5h.01"/></svg>
+          </button>
+          <button class="device-btn" data-device="mobile" title="Mobile">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 18h.01"/></svg>
+          </button>
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn-ghost" id="downloadBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Download
+          </button>
+          <button class="btn-solid" id="publishBtn">Publish</button>
+        </div>
+      </div>
+
+      <!-- Debug Panel -->
+      <div class="debug-panel" id="debugPanel" style="display: none;">
+        <div class="debug-header" id="debugHeader">
+          <span>Debug: what I understood</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <div class="debug-content" id="debugContent"></div>
+      </div>
+
+      <div class="preview-stage" id="previewStage">
+        <div class="empty-preview" id="emptyState">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M6 22C6 22 10 8 17 6C22.5 4.4 27 8 25 13C23.3 17.2 17.5 16.2 18 12C18.4 8.8 22.5 8.2 24 11" stroke="currentColor" stroke-width="2" fill="none"/>
+          </svg>
+          <h3>Nothing here yet</h3>
+          <p>Tell Wisp what you're building — even a rough idea is enough to start.</p>
+        </div>
+        <div class="device-frame" id="deviceFrame" style="display:none;">
+          <iframe id="previewFrame" title="Site preview" sandbox="allow-scripts"></iframe>
+        </div>
+      </div>
+      <div class="code-view" id="codeView"><pre id="codeOutput"></pre></div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   WISP — client-side prototype
+   Simulated generation engine: reads the prompt, infers a site
+   type / mood / sections, and composes a real, renderable site.
+   Swap generateSiteHTML() for a real API call to go live.
+============================================================ */
+
+const thread = document.getElementById('thread');
+const promptInput = document.getElementById('promptInput');
+const sendBtn = document.getElementById('sendBtn');
+const threadTitle = document.getElementById('threadTitle');
+const previewFrame = document.getElementById('previewFrame');
+const deviceFrame = document.getElementById('deviceFrame');
+const emptyState = document.getElementById('emptyState');
+const codeOutput = document.getElementById('codeOutput');
+const historyList = document.getElementById('historyList');
+
+let projects = [];      // {id, title, time, prompts:[], html, active}
+let activeProject = null;
+let uploadedFiles = [];
+
+/* ---------------- History (mock seed data) ---------------- */
+const seedHistory = [
+  {title:"Mira Ceramics — portfolio", time:"2h ago"},
+  {title:"Northside Coffee Roasters", time:"5h ago"},
+  {title:"Anchor & Co. law firm", time:"Yesterday"},
+  {title:"Fernwood Studio landing page", time:"2 days ago"},
+];
+seedHistory.forEach(h => {
+  const p = makeProject(h.title);
+  p.time = h.time;
+});
+renderHistory();
+startNewProject(true);
+
+/* ---------------- Project management ---------------- */
+function makeId(){
+  // Works on file://, http://, and https:// — crypto.randomUUID() requires a
+  // secure context (https/localhost) and throws silently on file://, which
+  // was breaking every listener below it from ever being attached.
+  return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
+function makeProject(title){
+  const p = {id:makeId(), title, time:"Just now", prompts:[], html:null};
+  projects.unshift(p);
+  return p;
+}
+function startNewProject(silent){
+  activeProject = makeProject("New site");
+  threadTitle.textContent = "New site";
+  thread.innerHTML = "";
+  showEmpty();
+  renderHistory();
+  if(!silent) promptInput.focus();
+}
+function renderHistory(){
+  historyList.innerHTML = '<div class="history-label">Your sites</div>';
+  projects.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'history-item' + (p===activeProject ? ' active':'');
+    el.innerHTML = `<span class="history-dot"></span>
+      <span class="history-text">
+        <span class="history-title">${escapeHtml(p.title)}</span>
+        <span class="history-time">${p.time}</span>
+      </span>`;
+    el.addEventListener('click', ()=>openProject(p));
+    historyList.appendChild(el);
+  });
+}
+function openProject(p){
+  activeProject = p;
+  threadTitle.textContent = p.title;
+  thread.innerHTML = "";
+  p.prompts.forEach(entry=>{
+    addMessage('user', entry.prompt);
+    if(entry.html) addAssistantResult(entry.title);
+  });
+  if(p.html){
+    renderPreview(p.html);
+    const latestPrompt = p.prompts[p.prompts.length - 1];
+    const specToUse = latestPrompt?.spec || p.spec;
+    updateDebugPanel(specToUse);
+  } else {
+    showEmpty();
+  }
+  renderHistory();
+}
+
+/* ---------------- Chat interactions ---------------- */
+document.getElementById('newProjectBtn').addEventListener('click', ()=>startNewProject(false));
+
+promptInput.addEventListener('input', ()=>{
+  promptInput.style.height = 'auto';
+  promptInput.style.height = Math.min(promptInput.scrollHeight, 140) + 'px';
+});
+promptInput.addEventListener('keydown', (e)=>{
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    handleSend();
+  }
+});
+sendBtn.addEventListener('click', handleSend);
+
+document.getElementById('attachBtn').addEventListener('click', ()=>document.getElementById('fileInput').click());
+document.getElementById('fileInput').addEventListener('change', (e)=>{
+  Array.from(e.target.files).forEach(f=>uploadedFiles.push(f));
+  renderFileChips();
+});
+function renderFileChips(){
+  const wrap = document.getElementById('fileChips');
+  wrap.innerHTML = '';
+  uploadedFiles.forEach((f,i)=>{
+    const chip = document.createElement('div');
+    chip.className = 'file-chip';
+    chip.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.5 12.5 20.4a5 5 0 0 1-7.1-7.1l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-2.8-2.8l8.1-8.1"/></svg>
+      ${escapeHtml(f.name)} <button data-i="${i}">×</button>`;
+    wrap.appendChild(chip);
+  });
+  wrap.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      uploadedFiles.splice(+b.dataset.i,1);
+      renderFileChips();
+    });
+  });
+}
+
+function handleSend(){
+  const text = promptInput.value.trim();
+  if(!text) return;
+  addMessage('user', text);
+  promptInput.value = '';
+  promptInput.style.height = 'auto';
+  const filesNote = uploadedFiles.length ? ` (using ${uploadedFiles.length} uploaded file${uploadedFiles.length>1?'s':''})` : '';
+  uploadedFiles = [];
+  renderFileChips();
+
+  showTyping();
+
+  setTimeout(()=>{
+    removeTyping();
+    const spec = interpretPrompt(text);
+    const html = generateSiteHTML(spec);
+
+    if(activeProject.title === "New site"){
+      activeProject.title = spec.siteName;
+      threadTitle.textContent = spec.siteName;
+    }
+    activeProject.html = html;
+    activeProject.spec = spec;
+    activeProject.time = "Just now";
+    activeProject.prompts.push({prompt:text, title:spec.siteName, html, spec});
+
+    addAssistantMessage(`Built ${spec.siteName}${filesNote} — a ${spec.mood} ${spec.typeLabel} with ${spec.sections.map(s=>s.label.toLowerCase()).join(', ')}. Tell me what to change next.`);
+    addAssistantResult(spec.siteName);
+    renderPreview(html);
+    updateDebugPanel(spec);
+    renderHistory();
+  }, 950 + Math.random()*500);
+}
+
+function addMessage(role, text){
+  const el = document.createElement('div');
+  el.className = 'msg ' + role;
+  el.innerHTML = `
+    <div class="msg-avatar">${role==='user' ? 'RS' : sparkIcon()}</div>
+    <div class="bubble">${escapeHtml(text)}</div>`;
+  thread.appendChild(el);
+  thread.scrollTop = thread.scrollHeight;
+}
+function addAssistantMessage(text){
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `<div class="msg-avatar">${sparkIcon()}</div><div class="bubble">${escapeHtml(text)}</div>`;
+  thread.appendChild(el);
+  thread.scrollTop = thread.scrollHeight;
+}
+function addAssistantResult(title){
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.innerHTML = `<div class="msg-avatar">${sparkIcon()}</div>
+    <div class="gen-card">
+      <div class="gen-card-thumb">${sparkIcon(24)}</div>
+      <div class="gen-card-body">
+        <div class="gen-card-title">${escapeHtml(title)}</div>
+        <div class="gen-card-meta">Generated just now</div>
+      </div>
+    </div>`;
+  thread.appendChild(el);
+  thread.scrollTop = thread.scrollHeight;
+}
+function showTyping(){
+  const el = document.createElement('div');
+  el.className = 'msg assistant';
+  el.id = 'typingMsg';
+  el.innerHTML = `<div class="msg-avatar">${sparkIcon()}</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  thread.appendChild(el);
+  thread.scrollTop = thread.scrollHeight;
+}
+function removeTyping(){ document.getElementById('typingMsg')?.remove(); }
+function sparkIcon(size=14){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none"><path d="M6 22C6 22 10 8 17 6C22.5 4.4 27 8 25 13C23.3 17.2 17.5 16.2 18 12C18.4 8.8 22.5 8.2 24 11" stroke="#c9a227" stroke-width="2.3" stroke-linecap="round" fill="none"/></svg>`;
+}
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------------- Preview / tabs / device ---------------- */
+function showEmpty(){
+  emptyState.style.display = 'flex';
+  deviceFrame.style.display = 'none';
+  codeOutput.textContent = '';
+  updateDebugPanel(null);
+}
+function renderPreview(html){
+  emptyState.style.display = 'none';
+  deviceFrame.style.display = 'block';
+  previewFrame.srcdoc = html;
+  codeOutput.textContent = html;
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const isCode = tab.dataset.tab === 'code';
+    document.getElementById('codeView').classList.toggle('active', isCode);
+    document.getElementById('previewStage').classList.toggle('hidden', isCode);
+  });
+});
+document.querySelectorAll('.device-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.device-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    deviceFrame.className = 'device-frame ' + (btn.dataset.device==='desktop' ? '' : btn.dataset.device);
+  });
+});
+
+// Debug Panel Toggle
+document.getElementById('debugHeader').addEventListener('click', () => {
+  const header = document.getElementById('debugHeader');
+  const content = document.getElementById('debugContent');
+  header.classList.toggle('collapsed');
+  content.classList.toggle('collapsed');
+});
+
+function updateDebugPanel(spec) {
+  const panel = document.getElementById('debugPanel');
+  const content = document.getElementById('debugContent');
+  if (!spec) {
+    panel.style.display = 'none';
+    return;
+  }
+  
+  panel.style.display = 'block';
+
+  const sectionList = spec.sections.map(s => s.key).join(', ');
+  const reqList = spec.debug.requestedSections.length ? spec.debug.requestedSections.join(', ') : 'none';
+  const exclList = spec.debug.excludedSections.length ? spec.debug.excludedSections.join(', ') : 'none';
+  const specList = spec.debug.details.specialties.length ? spec.debug.details.specialties.join(', ') : 'none';
+
+  content.innerHTML = `
+    <div class="debug-item">
+      <span class="debug-label">Site Name:</span>
+      <span class="debug-value">${escapeHtml(spec.siteName)}</span>
+      <span class="debug-trigger">(${escapeHtml(spec.debug.namePath)})</span>
+    </div>
+    <div class="debug-item">
+      <span class="debug-label">Site Type:</span>
+      <span class="debug-value">${escapeHtml(spec.typeKey)} (${escapeHtml(spec.typeLabel)})</span>
+      <span class="debug-trigger">(${escapeHtml(spec.debug.typeMatchesStr)})</span>
+    </div>
+    <div class="debug-item">
+      <span class="debug-label">Site Mood:</span>
+      <span class="debug-value">${escapeHtml(spec.mood)}</span>
+      <span class="debug-trigger">(${escapeHtml(spec.debug.moodPath)})</span>
+    </div>
+    <div class="debug-item">
+      <span class="debug-label">Sections:</span>
+      <span class="debug-value">${escapeHtml(sectionList)}</span>
+      <span class="debug-trigger">(Requested: [${escapeHtml(reqList)}], Excluded: [${escapeHtml(exclList)}])</span>
+    </div>
+    <div class="debug-item">
+      <span class="debug-label">Details Found:</span>
+      <span class="debug-value">Specialties: [${escapeHtml(specList)}] | Since: "${escapeHtml(spec.debug.details.since || 'none')}" | Phrase: "${escapeHtml(spec.debug.details.specialtyPhrase || 'none')}"</span>
+    </div>
+  `;
+}
+
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  if(!activeProject?.html){ return; }
+  const blob = new Blob([activeProject.html], {type:'text/html'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (activeProject.title || 'site').toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.html';
+  a.click();
+});
+document.getElementById('publishBtn').addEventListener('click', ()=>{
+  addAssistantMessage("Publishing isn't wired up in this prototype yet — that's where a real deploy API call (Netlify/Vercel) would go.");
+});
+
+/* ---------------- Account menu ---------------- */
+const accountToggle = document.getElementById('accountToggle');
+const accountMenu = document.getElementById('accountMenu');
+accountToggle.addEventListener('click', (e)=>{
+  accountMenu.classList.toggle('open');
+  e.stopPropagation();
+});
+document.addEventListener('click', ()=>accountMenu.classList.remove('open'));
+
+/* ---------------- History search ---------------- */
+document.getElementById('historySearch').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('.history-item').forEach(item=>{
+    const t = item.querySelector('.history-title').textContent.toLowerCase();
+    item.style.display = t.includes(q) ? 'flex' : 'none';
+  });
+});
+
+/* ============================================================
+   Prompt interpretation + site generation engine
+============================================================ */
+function interpretPrompt(text){
+  const lower = text.toLowerCase();
+
+  const typeMap = [
+    {
+      key: 'restaurant',
+      label: 'restaurant site',
+      words: ['restaurant', 'cafe', 'café', 'bistro', 'diner', 'eatery', 'eateries', 'menu', 'food', 'dining', 'kitchen', 'grill', 'pub', 'bar', 'sushi', 'bakery', 'pizzeria', 'brasserie', 'gastropub', 'steakhouse', 'coffee shop', 'tea house', 'deli']
+    },
+    {
+      key: 'portfolio',
+      label: 'creative portfolio',
+      words: ['portfolio', 'portfolios', 'artist', 'designer', 'ceramic', 'ceramics', 'illustrator', 'creative', 'showcase', 'artwork', 'graphics', 'sculptor', 'painter', 'crafts', 'craftsman', 'artisan', 'maker', 'cv', 'resume']
+    },
+    {
+      key: 'agency',
+      label: 'creative agency site',
+      words: ['agency', 'agencies', 'studio', 'studios', 'consult', 'consulting', 'consultancy', 'marketing', 'design firm', 'branding', 'creative studio', 'ad agency', 'advertising', 'pr firm', 'public relations']
+    },
+    {
+      key: 'saas',
+      label: 'software product page',
+      words: ['saas', 'app', 'startup', 'startups', 'product', 'platform', 'tool', 'service', 'web app', 'subscription', 'cloud service']
+    },
+    {
+      key: 'shop',
+      label: 'online shop',
+      words: ['shop', 'shops', 'store', 'stores', 'boutique', 'boutiques', 'product line', 'ecommerce', 'e-commerce', 'retail', 'retailer', 'selling', 'merchandise', 'marketplace']
+    },
+    {
+      key: 'event',
+      label: 'event landing page',
+      words: ['wedding', 'weddings', 'event', 'events', 'conference', 'conferences', 'party', 'parties', 'gala', 'summit', 'festival', 'festivals', 'meetup', 'ceremony', 'celebration']
+    },
+    {
+      key: 'blog',
+      label: 'personal blog',
+      words: ['blog', 'blogs', 'journal', 'journals', 'newsletter', 'newsletters', 'articles', 'writing', 'publication', 'essay', 'essays']
+    },
+    {
+      key: 'gym',
+      label: 'fitness & gym site',
+      words: ['gym', 'gyms', 'fitness', 'workout', 'crossfit', 'yoga', 'pilates', 'trainer', 'coaching', 'coach', 'athletics', 'training', 'spin', 'active', 'health club', 'bodybuilding', 'personal trainer']
+    },
+    {
+      key: 'real_estate',
+      label: 'real estate showcase',
+      words: ['real estate', 'realtor', 'realtors', 'brokerage', 'property', 'properties', 'housing', 'apartment', 'apartments', 'condo', 'condos', 'leasing', 'rentals', 'realestate', 'homes']
+    },
+    {
+      key: 'nonprofit',
+      label: 'charity/non-profit site',
+      words: ['nonprofit', 'non-profit', 'charity', 'charities', 'foundation', 'donations', 'donate', 'cause', 'philanthropy', 'ngo', 'association', 'volunteer', 'volunteering']
+    },
+    {
+      key: 'medical',
+      label: 'medical & dental clinic site',
+      words: ['medical', 'dental', 'dentist', 'dentists', 'doctor', 'doctors', 'clinic', 'clinics', 'hospital', 'pediatrician', 'physician', 'healthcare', 'health care', 'chiropractor', 'therapy', 'therapist', 'orthodontist']
+    },
+    {
+      key: 'education',
+      label: 'education course page',
+      words: ['education', 'course', 'courses', 'school', 'academy', 'bootcamp', 'learning', 'class', 'classes', 'curriculum', 'tutorial', 'tutorials', 'training', 'college', 'university', 'e-learning']
+    },
+    {
+      key: 'music',
+      label: 'musician/band site',
+      words: ['music', 'band', 'bands', 'musician', 'musicians', 'singer', 'artist', 'album', 'concert', 'tour', 'gig', 'gigs', 'orchestra', 'songwriter', 'dj']
+    },
+    {
+      key: 'photography',
+      label: 'photography portfolio',
+      words: ['photography', 'photographer', 'photographers', 'photoshoot', 'shoot', 'lens', 'portrait', 'wedding photo', 'photo gallery']
+    },
+    {
+      key: 'law_firm',
+      label: 'law firm homepage',
+      words: ['law', 'lawyer', 'lawyers', 'attorney', 'attorneys', 'legal', 'counsel', 'advocate', 'solicitor', 'litigation']
+    },
+    {
+      key: 'tech',
+      label: 'tech & software portal',
+      words: ['tech', 'technology', 'software', 'developer', 'development', 'coding', 'it support', 'cybersecurity', 'code', 'engineers', 'engineering']
+    }
+  ];
+
+  let bestType = null;
+  let maxScore = 0;
+  let typeMatches = [];
+  typeMap.forEach(t => {
+    let score = 0;
+    let matchedWords = [];
+    t.words.forEach(w => {
+      const regex = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      if (regex.test(lower)) {
+        score++;
+        matchedWords.push(w);
+      }
+    });
+    if (score > 0) {
+      typeMatches.push(`${t.key} (${score} matches: ${matchedWords.join(',')})`);
+      if (score > maxScore) {
+        maxScore = score;
+        bestType = t;
+      }
+    }
+  });
+
+  const type = bestType || { key: 'landing', label: 'landing page' };
+  const typeMatchesStr = typeMatches.length ? typeMatches.join('; ') : 'none (fallback to landing)';
+
+  const moodMap = [
+    { key: 'dark', words: ['dark', 'moody', 'bold', 'night', 'black', 'charcoal', 'sleek', 'cyberpunk', 'neon', 'gothic', 'shadow', 'somber'] },
+    { key: 'minimal', words: ['minimal', 'clean', 'simple', 'whitespace', 'stark', 'basic', 'modernist', 'uncluttered', 'neat', 'plain', 'essential'] },
+    { key: 'warm', words: ['warm', 'cozy', 'friendly', 'earthy', 'inviting', 'rustic', 'organic', 'cottage', 'autumn', 'soft', 'comfortable', 'beige'] },
+    { key: 'playful', words: ['playful', 'fun', 'colorful', 'vibrant', 'kids', 'children', 'joyful', 'bright', 'cheerful', 'cartoon', 'energetic', 'lively'] },
+    { key: 'elegant', words: ['elegant', 'luxury', 'premium', 'refined', 'sophisticated', 'classy', 'prestigious', 'boutique', 'gold', 'royal', 'chic', 'graceful'] }
+  ];
+
+  let bestMood = null;
+  let maxMoodScore = 0;
+  let moodMatches = [];
+  moodMap.forEach(m => {
+    let score = 0;
+    let matchedWords = [];
+    m.words.forEach(w => {
+      const regex = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      if (regex.test(lower)) {
+        score++;
+        matchedWords.push(w);
+      }
+    });
+    if (score > 0) {
+      moodMatches.push(`${m.key} (${score} matches: ${matchedWords.join(',')})`);
+      if (score > maxMoodScore) {
+        maxMoodScore = score;
+        bestMood = m.key;
+      }
+    }
+  });
+
+  let mood = 'warm';
+  let moodPath = '';
+  if (bestMood) {
+    mood = bestMood;
+    moodPath = `matched keywords (${moodMatches.join('; ')})`;
+  } else {
+    const typeMoodDefaults = {
+      law_firm: 'elegant',
+      medical: 'minimal',
+      restaurant: 'warm',
+      portfolio: 'minimal',
+      agency: 'minimal',
+      saas: 'minimal',
+      shop: 'warm',
+      event: 'warm',
+      blog: 'warm',
+      gym: 'dark',
+      real_estate: 'elegant',
+      nonprofit: 'warm',
+      education: 'minimal',
+      music: 'dark',
+      photography: 'minimal',
+      tech: 'dark',
+      landing: 'warm'
+    };
+    mood = typeMoodDefaults[type.key] || 'warm';
+    moodPath = `inferred from type ${type.key}`;
+  }
+
+  let siteName = '';
+  let namePath = '';
+
+  const quotedMatch = text.match(/["'“”‘’]([^"'“”‘’]{2,40})["'“”‘’]/);
+  if (quotedMatch) {
+    siteName = quotedMatch[1].trim();
+    namePath = `quoted pattern: "${siteName}"`;
+  }
+
+  if (!siteName) {
+    const possessiveMatch = text.match(/([A-Z][a-zA-Z0-9&'\s]{1,30})'s\s+(?:website|site|homepage|portfolio|page|app|store|shop|restaurant|brand|business|company|diner|cafe|agency|studio)/i) ||
+                            text.match(/([A-Z][a-zA-Z0-9&'\s]{1,30})'s\b/);
+    if (possessiveMatch) {
+      siteName = possessiveMatch[1].trim();
+      namePath = `possessive pattern: "${siteName}"`;
+    }
+  }
+
+  if (!siteName) {
+    const calledMatch = text.match(/(?:called|named)\s+["']?([A-Z][a-zA-Z0-9&'\s]{1,30})["']?/i) ||
+                        text.match(/for\s+["']?([A-Z][a-zA-Z0-9&'\s]{1,30})["']?/i);
+    if (calledMatch) {
+      siteName = calledMatch[1].trim();
+      namePath = `called/named/for pattern: "${siteName}"`;
+    }
+  }
+
+  if (!siteName) {
+    const capStartMatch = text.match(/^([A-Z][a-zA-Z0-9]*(?:\s+(?:[A-Z][a-zA-Z0-9]*|and|of|the|&|\+))*\s+[A-Z][a-zA-Z0-9]*)/);
+    if (capStartMatch) {
+      siteName = capStartMatch[1].trim();
+      namePath = `capitalized beginning pattern: "${siteName}"`;
+    }
+  }
+
+  if (!siteName) {
+    siteName = defaultName(type.key);
+    namePath = `fallback default for type "${type.key}": "${siteName}"`;
+  }
+
+  const sectionBank = [
+    {key:'hero', label:'Hero', always:true},
+    {key:'about', label:'About', words:['about','story','bio']},
+    {key:'menu', label:'Menu', words:['menu','dishes','food']},
+    {key:'gallery', label:'Gallery', words:['gallery','photos','work','portfolio']},
+    {key:'services', label:'Services', words:['services','offerings']},
+    {key:'pricing', label:'Pricing', words:['pricing','plans','packages']},
+    {key:'testimonials', label:'Testimonials', words:['testimonial','testimonials','review','reviews','client']},
+    {key:'contact', label:'Contact', words:['contact','book','reservation','get in touch'], always:true},
+  ];
+
+  const defaultSectionsMap = {
+    restaurant: ['hero', 'about', 'menu', 'contact'],
+    portfolio: ['hero', 'about', 'gallery', 'contact'],
+    agency: ['hero', 'about', 'services', 'contact'],
+    saas: ['hero', 'about', 'pricing', 'contact'],
+    shop: ['hero', 'about', 'gallery', 'contact'],
+    event: ['hero', 'about', 'testimonials', 'contact'],
+    blog: ['hero', 'about', 'contact'],
+    landing: ['hero', 'about', 'contact'],
+    gym: ['hero', 'about', 'services', 'contact'],
+    real_estate: ['hero', 'about', 'gallery', 'contact'],
+    nonprofit: ['hero', 'about', 'testimonials', 'contact'],
+    medical: ['hero', 'about', 'services', 'contact'],
+    education: ['hero', 'about', 'services', 'pricing', 'contact'],
+    music: ['hero', 'about', 'gallery', 'contact'],
+    photography: ['hero', 'about', 'gallery', 'contact'],
+    law_firm: ['hero', 'about', 'services', 'contact'],
+    tech: ['hero', 'about', 'services', 'contact']
+  };
+
+  const defaultKeys = defaultSectionsMap[type.key] || ['hero', 'about', 'contact'];
+  let activeKeys = [...defaultKeys];
+  let requestedSections = [];
+  let excludedSections = [];
+
+  const excludeWords = {
+    hero: ['hero', 'header', 'introduction'],
+    about: ['about', 'story', 'bio', 'history'],
+    menu: ['menu', 'dishes', 'food'],
+    gallery: ['gallery', 'photos', 'images', 'work', 'portfolio'],
+    services: ['services', 'offerings', 'features'],
+    pricing: ['pricing', 'plans', 'packages', 'price', 'rates'],
+    testimonials: ['testimonial', 'testimonials', 'review', 'reviews', 'client', 'clients'],
+    contact: ['contact', 'book', 'reservation', 'get in touch', 'footer']
+  };
+
+  const includeWords = {
+    hero: ['hero', 'header', 'introduction'],
+    about: ['about', 'story', 'bio', 'history'],
+    menu: ['menu', 'dishes', 'food'],
+    gallery: ['gallery', 'photos', 'images', 'work', 'portfolio'],
+    services: ['services', 'offerings', 'features'],
+    pricing: ['pricing', 'plans', 'packages', 'price', 'rates', 'pricing table'],
+    testimonials: ['testimonial', 'testimonials', 'review', 'reviews', 'client', 'clients'],
+    contact: ['contact', 'book', 'reservation', 'get in touch']
+  };
+
+  sectionBank.forEach(s => {
+    const excluded = excludeWords[s.key]?.some(word => {
+      const pattern1 = new RegExp('\\b(?:no|without|skip|remove|exclude|omit|don\'t\\s+need|don\'t\\s+want|do\\s+not\\s+need)\\s+(?:a\\s+|the\\s+)?' + word + '\\b', 'i');
+      const pattern2 = new RegExp('\\b' + word + '\\s+(?:not\\s+needed|not\\s+required|is\\s+not\\s+needed|is\\s+not\\s+required)\\b', 'i');
+      return pattern1.test(lower) || pattern2.test(lower);
+    });
+
+    if (excluded) {
+      excludedSections.push(s.key);
+      activeKeys = activeKeys.filter(k => k !== s.key);
+    } else {
+      const requested = includeWords[s.key]?.some(word => {
+        const pattern = new RegExp('\\b(?:add|include|with|need|want|show|display|create)\\s+(?:[^.?!]{0,50}?\\s+)?' + word + '\\b', 'i');
+        return pattern.test(lower);
+      });
+
+      const keywordMatch = s.words?.some(w => {
+        const pattern = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+        return pattern.test(lower);
+      });
+
+      if (requested || keywordMatch) {
+        if (requested) requestedSections.push(s.key);
+        if (!activeKeys.includes(s.key)) {
+          activeKeys.push(s.key);
+        }
+      }
+    }
+  });
+
+  activeKeys.sort((a, b) => sectionOrder.indexOf(a) - sectionOrder.indexOf(b));
+  let sections = activeKeys.map(k => sectionBank.find(sb => sb.key === k)).filter(Boolean);
+
+  const details = extractDetails(text);
+
+  return {
+    typeKey: type.key,
+    typeLabel: type.label,
+    mood,
+    siteName,
+    sections,
+    rawPrompt: text,
+    debug: {
+      namePath,
+      typeMatchesStr,
+      moodPath,
+      requestedSections,
+      excludedSections,
+      details
+    }
+  };
+}
+const sectionOrder = ['hero','about','menu','gallery','services','pricing','testimonials','contact'];
+
+function extractDetails(prompt) {
+  const lower = prompt.toLowerCase();
+  
+  let since = '';
+  const sinceMatch = prompt.match(/\b(since \d{4}|established in \d{4}|founded in \d{4})\b/i);
+  if (sinceMatch) {
+    since = sinceMatch[1].trim();
+  } else {
+    const yearsMatch = prompt.match(/\b(for \d+ years|over \d+ years|for over \d+ years)\b/i);
+    if (yearsMatch) {
+      since = yearsMatch[1].trim();
+    }
+  }
+
+  const specialties = [
+    'handmade', 'family-owned', 'vegan', 'gluten-free', 'artisanal', 'handcrafted', 
+    'organic', 'sustainable', 'local', 'boutique', 'premium', 'luxury', 'modern', 
+    'cozy', 'minimalist', 'custom', 'affordable', 'vintage', 'innovative', 'eco-friendly',
+    'fresh', 'delicious', 'authentic', 'craft', 'gourmet', 'specialty', 'holistic', 
+    'professional', 'trusted', 'reliable', 'creative', 'independent', 'high-end',
+    'fitness', 'strength', 'wellness', 'yoga', 'pilates', 'cardio', 'athletics',
+    'ceramics', 'pottery', 'sculpture', 'painting', 'illustration', 'design', 
+    'photography', 'architecture', 'consulting', 'coaching', 'legal', 'medical'
+  ];
+
+  let matchedSpecialties = [];
+  specialties.forEach(spec => {
+    const regex = new RegExp('\\b' + spec + '\\b', 'i');
+    if (regex.test(lower)) {
+      matchedSpecialties.push(spec);
+    }
+  });
+
+  let specialtyPhrase = '';
+  const specMatch = prompt.match(/\b(?:specializing in|focusing on|dedicated to|expert in|all about)\s+([^,.]+)/i) ||
+                    prompt.match(/\bfor\s+(?:a\s+|an\s+)?([^,.]+)/i);
+  if (specMatch && specMatch[1]) {
+    let phrase = specMatch[1].trim();
+    phrase = phrase.split(/\b(named|called|with|but|and\b)/i)[0].trim();
+    if (phrase.length > 3 && phrase.length < 50) {
+      specialtyPhrase = phrase;
+    }
+  }
+
+  return {
+    since,
+    specialties: matchedSpecialties,
+    specialtyPhrase
+  };
+}
+
+function defaultName(typeKey){
+  const names = {
+    restaurant: 'The Fig & Vine',
+    portfolio: 'Ashen Studio',
+    agency: 'Harbor & Co.',
+    saas: 'Loomwork',
+    shop: 'Marrow Goods',
+    event: 'Together, Always',
+    blog: 'Field Notes',
+    landing: 'Nettle',
+    gym: 'Apex Athletics',
+    real_estate: 'Luxe Dwellings',
+    nonprofit: 'Hope Alliance',
+    medical: 'Beacon Health',
+    education: 'Apex Learning',
+    music: 'The Echoes',
+    photography: 'Lumina Studio',
+    law_firm: 'Vanguard Legal',
+    tech: 'Synapse Core'
+  };
+  return names[typeKey] || 'Untitled Site';
+}
+
+const palettes = {
+  dark:    {bg:'#151515', panel:'#1e1e1e', text:'#f2f0ec', dim:'#a8a49c', accent:'#e2b13c'},
+  minimal: {bg:'#ffffff', panel:'#f6f6f4', text:'#1c1c1c', dim:'#6b6b6b', accent:'#2c2c2c'},
+  warm:    {bg:'#faf5ec', panel:'#f0e6d3', text:'#2c2418', dim:'#7a6f5c', accent:'#c1652f'},
+  playful: {bg:'#fff6ef', panel:'#ffe9d6', text:'#26201a', dim:'#8a7a68', accent:'#ff6b4a'},
+  elegant: {bg:'#0f1210', panel:'#181c19', text:'#f1eee6', dim:'#a39c8c', accent:'#c9a227'},
+};
+
+function generateSiteHTML(spec){
+  const p = palettes[spec.mood] || palettes.warm;
+  const serif = "Georgia, 'Times New Roman', serif";
+  const sans = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+  const sectionsHTML = spec.sections.map(s => sectionTemplate(s.key, spec, p)).join('\n');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${escapeHtml(spec.siteName)}</title>
+<style>
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:${p.bg}; color:${p.text}; font-family:${sans}; line-height:1.6;}
+  h1,h2,h3{font-family:${serif}; font-weight:400;}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 24px;}
+  nav{display:flex; align-items:center; justify-content:space-between; padding:22px 24px;}
+  nav .logo{font-family:${serif}; font-size:20px;}
+  nav ul{list-style:none; display:flex; gap:28px; font-size:14px;}
+  section{padding:70px 0;}
+  .hero{padding:110px 0 90px; text-align:center;}
+  .hero h1{font-size:clamp(32px,5vw,54px); max-width:720px; margin:0 auto 18px;}
+  .hero p{color:${p.dim}; font-size:17px; max-width:520px; margin:0 auto 30px;}
+  .btn{display:inline-block; background:${p.accent}; color:${p.bg}; padding:12px 26px; border-radius:6px; font-size:14px; font-weight:600;}
+  .btn-outline{display:inline-block; border:1px solid ${p.dim}; padding:11px 25px; border-radius:6px; font-size:14px; margin-left:10px;}
+  .section-label{color:${p.accent}; font-size:12px; text-transform:uppercase; letter-spacing:0.12em; margin-bottom:10px; font-weight:600; font-family:${sans};}
+  .section-head{max-width:600px; margin-bottom:40px;}
+  .section-head h2{font-size:32px;}
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  .card{background:${p.panel}; border-radius:10px; padding:26px; }
+  .card h3{font-size:18px; margin-bottom:8px;}
+  .card p{color:${p.dim}; font-size:14px;}
+  .menu-item{display:flex; justify-content:space-between; padding:16px 0; border-bottom:1px solid ${p.dim}33;}
+  .menu-item h3{font-size:17px;}
+  .menu-item .price{color:${p.accent}; font-family:${serif}; font-size:17px;}
+  .gallery-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .gallery-grid div{aspect-ratio:1; background:${p.panel}; border-radius:8px;}
+  .quote{background:${p.panel}; border-radius:10px; padding:28px; font-size:16px; font-style:italic;}
+  .quote span{display:block; margin-top:14px; font-style:normal; font-size:13px; color:${p.dim};}
+  footer{padding:40px 24px; text-align:center; color:${p.dim}; font-size:13px; border-top:1px solid ${p.dim}22;}
+  @media(max-width:720px){ .grid, .gallery-grid{grid-template-columns:1fr 1fr;} nav ul{display:none;} }
+</style>
+</head>
+<body>
+<nav class="wrap">
+  <div class="logo">${escapeHtml(spec.siteName)}</div>
+  <ul>${spec.sections.filter(s=>s.key!=='hero').map(s=>`<li><a href="#${s.key}">${s.label}</a></li>`).join('')}</ul>
+</nav>
+${sectionsHTML}
+<footer>© ${new Date().getFullYear()} ${escapeHtml(spec.siteName)}. Built with Wisp.</footer>
+</body>
+</html>`;
+}
+
+function sectionTemplate(key, spec, p){
+  const name = spec.siteName;
+  switch(key){
+    case 'hero':
+      return `<section class="hero wrap">
+        <div class="section-label">${spec.typeLabel}</div>
+        <h1>${escapeHtml(name)}</h1>
+        <p>${heroCopy(spec)}</p>
+        <a class="btn" href="#contact">Get in touch</a><a class="btn-outline" href="#about">Learn more</a>
+      </section>`;
+    case 'about':
+      return `<section id="about" class="wrap"><div class="section-head"><div class="section-label">About</div><h2>The story so far</h2></div>
+        <p style="max-width:640px; color:${p.dim}">${aboutCopy(spec, name)}</p></section>`;
+    case 'menu':
+      return `<section id="menu" class="wrap"><div class="section-head"><div class="section-label">Menu</div><h2>What we're serving</h2></div>
+        ${menuItems(spec).map(i=>`<div class="menu-item"><h3>${i.name}</h3><span class="price">${i.price}</span></div>`).join('')}</section>`;
+    case 'gallery':
+      return `<section id="gallery" class="wrap"><div class="section-head"><div class="section-label">Gallery</div><h2>Recent work</h2></div>
+        <div class="gallery-grid">${Array(6).fill('<div></div>').join('')}</div></section>`;
+    case 'services':
+      return `<section id="services" class="wrap"><div class="section-head"><div class="section-label">Services</div><h2>How we help</h2></div>
+        <div class="grid">${serviceCards(spec).map(c=>`<div class="card"><h3>${c.t}</h3><p>${c.d}</p></div>`).join('')}</div></section>`;
+    case 'pricing':
+      return `<section id="pricing" class="wrap"><div class="section-head"><div class="section-label">Pricing</div><h2>Simple plans</h2></div>
+        <div class="grid">${pricingCards(spec).map(c=>`<div class="card"><h3>${c.t}</h3><p style="color:${p.accent}; font-family:Georgia; font-size:22px; margin:8px 0">${c.price}</p><p>${c.d}</p></div>`).join('')}</div></section>`;
+    case 'testimonials':
+      return `<section id="testimonials" class="wrap"><div class="section-head"><div class="section-label">Testimonials</div><h2>What people say</h2></div>
+        <div class="grid">${testimonials(spec).map(t=>`<div class="quote">"${t.q}"<span>— ${t.a}</span></div>`).join('')}</div></section>`;
+    case 'contact':
+      return `<section id="contact" class="wrap"><div class="section-head"><div class="section-label">Contact</div><h2>Let's talk</h2></div>
+        <p style="color:${p.dim}; margin-bottom:20px;">Reach out and we'll get back to you shortly.</p>
+        <a class="btn" href="#">Send a message</a></section>`;
+    default: return '';
+  }
+}
+function heroCopy(spec) {
+  const details = extractDetails(spec.rawPrompt);
+  const specStr = details.specialties.length > 0 
+    ? details.specialties.slice(0, 2).map(s => s.charAt(0).toUpperCase() + s.slice(1)).join(' & ') + ' '
+    : '';
+  const sinceStr = details.since ? ` ${details.since}` : '';
+  const phrase = details.specialtyPhrase ? `, focusing on ${details.specialtyPhrase}` : '';
+
+  switch (spec.typeKey) {
+    case 'restaurant':
+      return `${specStr}dining experience, crafted with passion${sinceStr}. Seasonal plates, honest ingredients, and a table that always has room for you.`;
+    case 'portfolio':
+      return `A collection of ${specStr.toLowerCase()}work made with patience, care, and a steady hand${phrase}.`;
+    case 'agency':
+      return `We partner with ambitious teams to design, build, and ship ${specStr.toLowerCase()}experiences that matter${sinceStr}.`;
+    case 'saas':
+      return `The simplest way to get your ${specStr.toLowerCase()}idea into people's hands${sinceStr} — no fuss, no bloat.`;
+    case 'shop':
+      return `Small-batch ${specStr.toLowerCase()}goods, made to last and chosen with care${sinceStr}.`;
+    case 'event':
+      return `One day, all the people we love, together in one place${phrase ? ' for ' + phrase : ''}.`;
+    case 'blog':
+      return `Notes, essays, and ${specStr.toLowerCase()}thoughts worth remembering${sinceStr}.`;
+    
+    case 'gym':
+      return `Transform your body and mind${sinceStr}. High-energy ${specStr.toLowerCase()}fitness programs designed to push your limits.`;
+    case 'real_estate':
+      return `Find your place in the world. Exceptional ${specStr.toLowerCase()}properties and residential spaces${sinceStr}.`;
+    case 'nonprofit':
+      return `Building a better tomorrow${sinceStr}. Supporting vital ${specStr.toLowerCase()}community causes and making a real difference.`;
+    case 'medical':
+      return `Professional, compassionate healthcare services${sinceStr}. Your well-being is our highest priority.`;
+    case 'education':
+      return `Expand your knowledge and master new skills${sinceStr}. High-quality ${specStr.toLowerCase()}courses tailored for your growth.`;
+    case 'music':
+      return `The sound of creative expression. Tour dates, albums, and ${specStr.toLowerCase()}tunes${sinceStr}.`;
+    case 'photography':
+      return `Capturing fleeting moments and timeless stories through the lens${sinceStr}${phrase}.`;
+    case 'law_firm':
+      return `Dedicated legal representation and trusted counsel${sinceStr}. Fighting for your rights and interests.`;
+    case 'tech':
+      return `Innovative software development and digital engineering solutions${sinceStr}. Powering the next generation of tech.`;
+
+    default:
+      return `${specStr}experiences, presented simply${sinceStr}${phrase}.`;
+  }
+}
+function aboutCopy(spec, name) {
+  const details = extractDetails(spec.rawPrompt);
+  const specStr = details.specialties.length > 0 
+    ? details.specialties.slice(0, 2).map(s => s.toLowerCase()).join(' and ') + ' '
+    : '';
+  const sinceStr = details.since ? ` ${details.since}` : ' from the very beginning';
+  const phrase = details.specialtyPhrase ? `, with a strong focus on ${details.specialtyPhrase}` : '';
+
+  switch (spec.typeKey) {
+    case 'restaurant':
+      return `${name} started as a single table and a short menu${sinceStr}. Years later, our ${specStr}philosophy hasn't changed: cook honestly, source carefully, and let the ingredients speak.`;
+    case 'portfolio':
+      return `${name} works across mediums${sinceStr}, drawn to texture, restraint, and the occasional happy accident. Every piece starts with a question and ends somewhere unexpected${phrase}.`;
+    case 'agency':
+      return `${name} is a small team${sinceStr} that believes good work comes from close collaboration, clear thinking, and a refusal to ship anything we wouldn't use ourselves.`;
+    case 'saas':
+      return `${name} was built${sinceStr} by people frustrated with tools that got in their own way. We created a simpler, more ${specStr}focused solution.`;
+    case 'shop':
+      return `Since our founding, ${name} has curated ${specStr}goods made by makers who care. Every item has a story and is built to last.`;
+    case 'event':
+      return `We are gathered here${sinceStr} to celebrate milestones, share laughter, and create memories that will last a lifetime.`;
+    case 'blog':
+      return `${name} is a space for ideas, observations, and deep dives${phrase}. Documenting the journey since day one.`;
+    
+    case 'gym':
+      return `Founded${sinceStr}, ${name} offers a welcoming environment for athletes of all levels. Our ${specStr}approach combines professional coaching with community support.`;
+    case 'real_estate':
+      return `With a legacy of trust${sinceStr}, ${name} helps clients navigate the housing market. We specialize in matching people with spaces they truly love.`;
+    case 'nonprofit':
+      return `${name} is driven by a passionate mission${sinceStr}. Our ${specStr}work aims to address critical needs and uplift those in our community.`;
+    case 'medical':
+      return `At ${name}, we provide comprehensive healthcare services. Since opening, our doctors and staff have been dedicated to patient comfort and quality outcomes.`;
+    case 'education':
+      return `${name} is committed to accessible, high-impact learning. We have been designing educational paths${sinceStr} to empower learners globally.`;
+    case 'music':
+      return `${name} is a creative collective sharing original soundscapes. Crafting music${sinceStr} with an emphasis on authentic tone and lyricism.`;
+    case 'photography':
+      return `Specializing in visual storytelling, ${name} captures authentic portraits and landscapes${sinceStr}. We focus on lighting, mood, and genuine emotion.`;
+    case 'law_firm':
+      return `${name} provides skilled legal advocacy. Established${sinceStr}, our firm protects clients with diligent representation and strategic planning.`;
+    case 'tech':
+      return `${name} builds cutting-edge technology products. Solving complex engineering challenges${sinceStr} with clean code and robust systems.`;
+
+    default:
+      return `${name} is built on a simple idea, carried out with care${sinceStr}${phrase}.`;
+  }
+}
+function menuItems(spec) {
+  const details = extractDetails(spec.rawPrompt);
+  const isVegan = details.specialties.includes('vegan');
+  const isCoffee = spec.rawPrompt.toLowerCase().includes('coffee') || spec.rawPrompt.toLowerCase().includes('cafe');
+
+  if (isCoffee) {
+    return [
+      { name: 'Pour Over (Single Origin)', price: '$5' },
+      { name: 'Espresso / Macchiato', price: '$4.5' },
+      { name: 'Cold Brew / Iced Latte', price: '$5.5' },
+      { name: 'Freshly Baked Croissant', price: '$4.5' },
+      { name: 'Avocado Sourdough Toast', price: '$12' }
+    ];
+  }
+
+  if (isVegan) {
+    return [
+      { name: 'Avocado & Grapefruit Salad, citrus vinaigrette', price: '$13' },
+      { name: 'Roasted heirloom carrots, whipped tofu cream', price: '$14' },
+      { name: 'Wild mushroom & truffle tagliatelle (gluten-free)', price: '$19' },
+      { name: 'Crispy pan-fried tempeh bowl, quinoa & peanut dressing', price: '$17' },
+      { name: 'Olive oil matcha cake, coconut whip', price: '$9' }
+    ];
+  }
+
+  return [
+    { name: 'Roasted heirloom carrots, whipped feta', price: '$14' },
+    { name: 'Charred octopus, salsa verde', price: '$22' },
+    { name: 'Wild mushroom tagliatelle', price: '$19' },
+    { name: 'Slow-braised short rib', price: '$28' },
+    { name: 'Olive oil cake, citrus', price: '$9' }
+  ];
+}
+function serviceCards(spec) {
+  switch (spec.typeKey) {
+    case 'gym':
+      return [
+        { t: 'Personal training', d: 'One-on-one sessions tailored specifically to your fitness goals and capacity.' },
+        { t: 'Group training & spin', d: 'High-energy community workouts including HIIT, strength, and cycling.' },
+        { t: 'Nutrition & wellness coaching', d: 'Holistic meal plans and lifestyle coaching from certified dietitians.' }
+      ];
+    case 'medical':
+      return [
+        { t: 'General checkups & diagnostics', d: 'Comprehensive health assessments and physical examinations.' },
+        { t: 'Dental cleaning & oral health', d: 'Routine cleanings, x-rays, and cavity restorations for all ages.' },
+        { t: 'Specialist consultations', d: 'Referrals and treatments in pediatrics, orthopedics, and skincare.' }
+      ];
+    case 'law_firm':
+      return [
+        { t: 'Legal representation & litigation', d: 'Rigorous courtroom defense and civil litigation for private/corporate clients.' },
+        { t: 'Contract drafting & negotiation', d: 'Expert reviews of business documents, leases, and partnership terms.' },
+        { t: 'Advisory services & risk management', d: 'Proactive consulting to navigate complex regulatory landscapes.' }
+      ];
+    case 'education':
+      return [
+        { t: 'Self-paced video modules', d: 'Comprehensive curriculum broken down into bite-sized video lessons.' },
+        { t: '1-on-1 mentorship', d: 'Weekly progress reviews and coding/design feedback sessions with experts.' },
+        { t: 'Community peer study groups', d: 'Collaborative projects and discussion forums with fellow learners.' }
+      ];
+    case 'tech':
+      return [
+        { t: 'Full-stack software development', d: 'High-performance web and mobile application engineering.' },
+        { t: 'Cloud architecture & DevOps', d: 'Secure, scalable AWS/GCP deployments with automated CI/CD.' },
+        { t: 'IT consulting & cybersecurity', d: 'Comprehensive audits to lock down infrastructure and data pipelines.' }
+      ];
+    case 'agency':
+    default:
+      return [
+        { t: 'Brand & identity', d: 'Names, marks, and design systems that hold up across everything you make.' },
+        { t: 'Web design', d: 'Beautifully crafted sites built to be fast, clear, and unmistakably yours.' },
+        { t: 'Ongoing support', d: 'We stick around after launch — updates, iteration, and advice.' }
+      ];
+  }
+}
+function pricingCards(spec) {
+  switch (spec.typeKey) {
+    case 'gym':
+      return [
+        { t: 'Day Pass', price: '$15', d: 'Full access to gym facilities and locker rooms for one day.' },
+        { t: 'Monthly Membership', price: '$59/mo', d: 'Unlimited access to all equipment and three free group classes.' },
+        { t: 'All-Access Pro', price: '$99/mo', d: 'Unlimited gym, all fitness classes, and weekly personal training session.' }
+      ];
+    case 'education':
+      return [
+        { t: 'Audit Course', price: 'Free', d: 'Read-only access to all course text, scripts, and assignments.' },
+        { t: 'Full Academy Pass', price: '$49/mo', d: 'Full course access, grading, certification, and discord community.' },
+        { t: 'Mentorship Bootcamp', price: '$399', d: 'Direct 1-on-1 calls with industry leaders and job application coaching.' }
+      ];
+    case 'saas':
+    case 'tech':
+      return [
+        { t: 'Starter Plan', price: '$19/mo', d: 'Perfect for small teams and validation phases. Standard support.' },
+        { t: 'Growth Tier', price: '$49/mo', d: 'Includes advanced API endpoints, detailed analytics, and priority queue support.' },
+        { t: 'Enterprise Solution', price: 'Custom Pricing', d: 'Dedicated cloud clusters, custom integrations, and SLA guarantees.' }
+      ];
+    default:
+      return [
+        { t: 'Starter', price: '$19/mo', d: 'For getting off the ground.' },
+        { t: 'Growth', price: '$49/mo', d: 'For teams that are picking up speed.' },
+        { t: 'Scale', price: '$99/mo', d: 'For everything after that.' }
+      ];
+  }
+}
+function testimonials(spec) {
+  switch (spec.typeKey) {
+    case 'medical':
+      return [
+        { q: 'The clinic was incredibly clean, and the doctors took their time to explain everything.', a: 'Marcus L.' },
+        { q: 'Gentle, prompt, and highly professional dental cleaning experience.', a: 'Sophia T.' },
+        { q: 'They made a stressful emergency visit run smoothly and comfortably.', a: 'Jordan R.' }
+      ];
+    case 'law_firm':
+      return [
+        { q: 'They guarded our business interests during our acquisition with precision and poise.', a: 'Robert H., CEO' },
+        { q: 'An exceptionally strategic legal team that communicates clearly at every crossroad.', a: 'Diana M.' },
+        { q: 'Professional, compassionate, and focused entirely on securing a favorable outcome.', a: 'Alan W.' }
+      ];
+    case 'gym':
+      return [
+        { q: 'Amazing community and coaching! I have hit strength goals I never thought possible.', a: 'Kevin B.' },
+        { q: 'Clean facility, friendly trainers, and a highly welcoming atmosphere.', a: 'Elena G.' },
+        { q: 'The nutritional coaching paired with spin classes completely changed my daily routine.', a: 'Sarah J.' }
+      ];
+    default:
+      return [
+        { q: 'Exactly what we needed, delivered faster than we expected.', a: 'Priya N.' },
+        { q: 'Thoughtful from the first call to the last file handed over.', a: 'Daniel K.' },
+        { q: "It's rare to find a team this careful with the details.", a: 'S. Wren' }
+      ];
+  }
+}
+</script>
+</body>
+</html>
